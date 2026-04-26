@@ -1,0 +1,64 @@
+package com.advinteck.cegib.service;
+
+import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import com.advinteck.cegib.dto.MarcheDTO;
+import com.advinteck.cegib.generated.marche.tables.daos.MarchesDao;
+import com.advinteck.cegib.generated.marche.tables.pojos.Marches;
+import java.time.LocalDate;
+
+@ExtendWith(MockitoExtension.class)
+class MarcheServiceTest {
+
+    @Mock
+    private MarchesDao marchesDao;
+
+    @InjectMocks
+    private MarcheService marcheService;
+
+    private static MarcheDTO createDto(String numMarche, String objet) {
+        MarcheDTO dto = new MarcheDTO();
+        dto.setNumMarche(numMarche);
+        dto.setObjetMarche(objet);
+        dto.setDateApprobation(LocalDate.now());
+        dto.setImputation("471685");
+        dto.setAutoriteContractanteCode("01");
+        dto.setStructureAutoriteContractanteCode("010001");
+        dto.setApprouvePar("Ministre");
+        dto.setTitulaireMarche("Advinteck");
+        dto.setTypeMarcheCode("01");
+        dto.setModePassationCode("01");
+        return dto;
+    }
+
+    @Test
+    void testSaveMarche_Ok() throws Exception {
+        // GIVEN
+        MarcheDTO marcheDTO = createDto("M202600001", "Achat ordinateurs");
+
+        // WHEN
+        marcheService.save(marcheDTO);
+
+        // THEN
+        verify(marchesDao, times(1)).insert(any(Marches.class));
+    }
+
+    @Test
+    void testSaveMarche_ErreurBdd() {
+        // GIVEN
+        doThrow(new RuntimeException("Erreur")).when(marchesDao).insert(any(Marches.class));
+
+        MarcheDTO marcheDTO = new MarcheDTO();
+
+        // WHEN & THEN
+        assertThrows(RuntimeException.class, () -> {
+            marcheService.save(marcheDTO);
+        });
+    }
+}
