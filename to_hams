@@ -1,0 +1,2 @@
+docker cp ./depense_historique.backup postgres_server:.
+docker exec -ti postgres_server pg_restore -d depense_historique -U postgres ./depense_historique.backup
